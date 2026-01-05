@@ -1,0 +1,186 @@
+ <!DOCTYPE html>
+<html>
+  <head>
+    
+  </head>
+  <body>
+    <h1>Past Projects</h1>
+    <link rel="stylesheet" href="style2.css">
+    
+    <div class="sub-card" style="text-align:center;">
+      <h2>Flappy Turtle</h2>
+      <p>1. Hover to Load | 2. Click inside to Start | 3. Space to Jump</p>
+
+      <canvas id="flappyCanvas" width="400" height="500" 
+              style="border:5px solid black; background-color: #00008B; cursor: pointer;"
+              onmouseover="
+                           if(!window.turtleStarted){
+                           window.turtleStarted = true;
+                           var canvas = this;
+                           var ctx = canvas.getContext('2d');
+
+                           var y = 250, v = 0, g = 0.5, s = 0, k = [], o = false, waiting = true;
+                           var lastSpawn = 0; // Tracks when we last made a pipe
+
+                           canvas.onclick = function() { 
+                           if(waiting) { waiting = false; } 
+                           };
+
+                           window.onkeydown = function(e) {
+                           if(e.code === 'Space'){ 
+                           e.preventDefault(); 
+                           if(waiting) { waiting = false; }
+                           v = -8; 
+                           }
+                           if(e.code === 'KeyR' && o){ location.reload(); }
+                           };
+
+                           function runGame() {
+                           ctx.fillStyle = '#00008B'; ctx.fillRect(0,0,400,500);
+
+                           if(waiting) {
+                           ctx.fillStyle = 'green'; ctx.beginPath(); ctx.ellipse(100, y, 20, 15, 0, 0, Math.PI*2); ctx.fill();
+                           ctx.fillStyle = 'white'; ctx.font = '20px Arial'; ctx.textAlign = 'center';
+                           ctx.fillText('CLICK OR PRESS SPACE TO START', 200, 400);
+                           } else if(!o) {
+                           v += g; y += v;
+                           if(y > 500 || y < 0) o = true;
+
+                           // Spawning logic: Only spawn every 90 frames (~1.5 seconds)
+                           lastSpawn++;
+                           if(lastSpawn > 90) {
+                           var gap = 160; // Fixed easier gap
+                           var topH = Math.random() * (200) + 70; // Pipes stay more centered
+                           k.push({x:400, y:topH, g:gap, p:false});
+                           lastSpawn = 0;
+                           }
+
+                           for(var i=k.length-1; i>=0; i--){
+                           k[i].x -= 3;
+                           ctx.fillStyle = '#228B22'; // Forest Green
+                           ctx.fillRect(k[i].x, 0, 50, k[i].y);
+                           ctx.fillRect(k[i].x, k[i].y + k[i].g, 50, 500);
+
+                           // Collision (Improved hitboxes)
+                           if(100 + 15 > k[i].x && 100 - 15 < k[i].x + 50){
+                           if(y - 10 < k[i].y || y + 10 > k[i].y + k[i].g) o = true;
+                           }
+                           if(!k[i].p && k[i].x < 100){ s++; k[i].p = true; }
+                           if(k[i].x < -50) k.splice(i,1);
+                           }
+
+                           // Turtle
+                           ctx.fillStyle = 'green'; ctx.beginPath(); ctx.ellipse(100, y, 20, 15, 0, 0, Math.PI*2); ctx.fill();
+                           ctx.fillStyle = 'lightgreen'; ctx.beginPath(); ctx.ellipse(120, y, 8, 5, 0, 0, Math.PI*2); ctx.fill();
+                           ctx.fillStyle = 'white'; ctx.font = '24px Arial'; ctx.textAlign = 'left';
+                           ctx.fillText('Score: ' + s, 20, 40);
+                           } else {
+                           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0,0,400,500);
+                           ctx.fillStyle = 'red'; ctx.font = '40px Arial'; ctx.textAlign = 'center';
+                           ctx.fillText('GAME OVER', 200, 250);
+                           ctx.fillStyle = 'white'; ctx.font = '20px Arial';
+                           ctx.fillText('Press R to Restart', 200, 300);
+                           }
+                           requestAnimationFrame(runGame);
+                           }
+                           runGame();
+                           }
+                           "></canvas>
+      <p>This game was originally written in Python then translated to JavaScript using AI to fit the browser.</p>
+    </div>
+    
+    <div class="sub-card" style="text-align:center; margin-top: 50px;">
+      <h2>Ball Drop: Color Match</h2>
+      <p>1. Hover to Load | 2. Click inside to Start | 3. Use Left/Right Arrows</p>
+
+      <canvas id="ballCanvas" width="500" height="500" 
+              style="border:5px solid black; background-color: #ADD8E6; cursor: crosshair;"
+              onmouseover="
+                           if(!window.ballStarted){
+                           window.ballStarted = true;
+                           var canvas = this;
+                           var ctx = canvas.getContext('2d');
+
+                           // Variables
+                           var px = 250, py = 450, score = 0, hiScore = 0, speed = 4, balls = [], gameOver = false, waiting = true;
+                           var colors = ['red', 'blue', 'purple', 'yellow', 'orange', 'green'];
+                           var goodColor = 'pink';
+
+                           // Create initial balls
+                           for(var i=0; i<5; i++) {
+                           balls.push({x: Math.random()*460+20, y: Math.random()*200, c: Math.random() < 0.3 ? goodColor : colors[Math.floor(Math.random()*colors.length)]});
+                           }
+
+                           // Controls
+                           window.addEventListener('keydown', function(e) {
+                           if(waiting && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) waiting = false;
+                           if(!gameOver) {
+                           if(e.key === 'ArrowLeft') px = Math.max(20, px - 25);
+                           if(e.key === 'ArrowRight') px = Math.min(480, px + 25);
+                           }
+                           if(e.key === 'r' || e.key === 'R') { if(gameOver) resetGame(); }
+                           });
+
+                           canvas.onclick = function() { if(waiting) waiting = false; };
+
+                           function resetGame() {
+                           score = 0; speed = 4; balls = []; gameOver = false; waiting = true; px = 250;
+                           for(var i=0; i<5; i++) {
+                           balls.push({x: Math.random()*460+20, y: Math.random()*200, c: Math.random() < 0.3 ? goodColor : colors[Math.floor(Math.random()*colors.length)]});
+                           }
+                           }
+
+                           function draw() {
+                           ctx.fillStyle = '#ADD8E6'; ctx.fillRect(0,0,500,500);
+
+                           // Player
+                           ctx.fillStyle = 'pink'; ctx.beginPath(); ctx.arc(px, py, 15, 0, Math.PI*2); ctx.fill();
+                           ctx.strokeStyle = 'black'; ctx.stroke();
+
+                           if(waiting) {
+                           ctx.fillStyle = 'black'; ctx.font = '20px Arial'; ctx.textAlign = 'center';
+                           ctx.fillText('CLICK OR USE ARROWS TO START', 250, 250);
+                           } else if(!gameOver) {
+                           for(var i=0; i<balls.length; i++) {
+                           balls[i].y += speed;
+                           ctx.fillStyle = balls[i].c; ctx.beginPath(); ctx.arc(balls[i].x, balls[i].y, 12, 0, Math.PI*2); ctx.fill();
+                           ctx.stroke();
+
+                           // Collision
+                           var dist = Math.sqrt((px-balls[i].x)**2 + (py-balls[i].y)**2);
+                           if(dist < 27) {
+                           if(balls[i].c === goodColor) {
+                           score++;
+                           if(score % 5 === 0) speed += 0.5;
+                           balls[i].y = -20; balls[i].x = Math.random()*460+20;
+                           balls[i].c = Math.random() < 0.3 ? goodColor : colors[Math.floor(Math.random()*colors.length)];
+                           } else { gameOver = true; if(score > hiScore) hiScore = score; }
+                           }
+
+                           // Reset if off screen
+                           if(balls[i].y > 500) {
+                           balls[i].y = -20; balls[i].x = Math.random()*460+20;
+                           balls[i].c = Math.random() < 0.3 ? goodColor : colors[Math.floor(Math.random()*colors.length)];
+                           }
+                           }
+                           ctx.fillStyle = 'black'; ctx.font = '18px Arial'; ctx.textAlign = 'left';
+                           ctx.fillText('Score: ' + score, 20, 30);
+                           } else {
+                           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0,0,500,500);
+                           ctx.fillStyle = 'white'; ctx.textAlign = 'center';
+                           ctx.font = '40px Arial'; ctx.fillText('GAME OVER', 250, 200);
+                           ctx.font = '20px Arial'; ctx.fillText('Final Score: ' + score, 250, 250);
+                           ctx.fillText('High Score: ' + hiScore, 250, 280);
+                           ctx.fillText('Press R to Restart', 250, 330);
+                           }
+                           requestAnimationFrame(draw);
+                           }
+                           draw();
+                           }
+                           "></canvas>
+      <p>This game was originally written in Python then translated to JavaScript using AI to fit the browser.</p>
+    </div>
+    
+    <a href="index.html" class="back-btn">← Back to Home</a>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+/* body style */
+body {
+  font-family: Verdana, sans-serif;
+}
+
+
+h1 {
+  background-color: #64c076;  
+  color: #000000;           
+  padding: 10px;            
+  margin-top: 0;  
+  text-align: left;       
+}
+
+.back-btn {
+  display: inline-flex;
+  padding: 10px 20px;
+  background-color: #000000; 
+  color: #64c076;            
+  text-decoration: none;     
+  border: 2px solid #64c076;
+  border-radius: 5px;
+  font-weight: bold;
+  margin: 20px 0;
+  transition: 0.3s;         
+}
+
+.back-btn:hover {
+  background-color: #64c076;
+  color: #000000;
+}
